@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#4F46E5</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="primary_container">#E0E7FF</color>
+    <color name="on_primary_container">#1E1B4B</color>
+    <color name="exam_red">#DC2626</color>
+    <color name="ic_launcher_background">#4F46E5</color>
+
+    <array name="event_colors">
+        <item>#4F46E5</item>
+        <item>#0EA5E9</item>
+        <item>#10B981</item>
+        <item>#F59E0B</item>
+        <item>#EF4444</item>
+        <item>#8B5CF6</item>
+        <item>#EC4899</item>
+        <item>#14B8A6</item>
+    </array>
+</resources>
