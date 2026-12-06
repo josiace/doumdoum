@@ -40,7 +40,7 @@ class ContentFragment : Fragment() {
         binding.recyclerContent.adapter = adapter
 
         binding.tabCourses.setOnClickListener { selectTab(courses = true) }
-        binding.tabTDs.setOnClickListener { selectTab(courses = false) }
+        binding.tabTds.setOnClickListener { selectTab(courses = false) }
     }
 
     override fun onResume() {
@@ -57,7 +57,7 @@ class ContentFragment : Fragment() {
         val token = Session.token(requireContext()) ?: return
         val context = requireContext()
         binding.tabCourses.alpha = if (showCourses) 1f else 0.45f
-        binding.tabTDs.alpha = if (showCourses) 0.45f else 1f
+        binding.tabTds.alpha = if (showCourses) 0.45f else 1f
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val items = if (showCourses) {
