@@ -5,6 +5,8 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
+import android.net.Uri
 import androidx.core.app.NotificationCompat
 import com.doumdoum.edt.MainActivity
 import com.doumdoum.edt.R
@@ -32,15 +34,38 @@ object NotificationHelper {
         )
     }
 
-    fun show(context: Context, eventId: Long, offsetMinutes: Int, title: String, text: String, isExam: Boolean) {
+    fun show(context: Context, eventId: Long, offsetMinutes: Int, title: String, text: String, isExam: Boolean, soundUri: String?) {
         createChannels(context)
+        val channelId = if (soundUri != null) {
+            "alarm_sound_${soundUri.hashCode()}"
+        } else if (isExam) {
+            CHANNEL_EXAMS
+        } else {
+            CHANNEL_EVENTS
+        }
+        if (soundUri != null) {
+            val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            val channel = NotificationChannel(
+                channelId,
+                context.getString(if (isExam) R.string.channel_exams else R.string.channel_events),
+                NotificationManager.IMPORTANCE_HIGH
+            )
+            channel.setSound(
+                Uri.parse(soundUri),
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build()
+            )
+            manager.createNotificationChannel(channel)
+        }
         val contentIntent = PendingIntent.getActivity(
             context,
             (eventId * 1000).toInt(),
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(context, if (isExam) CHANNEL_EXAMS else CHANNEL_EVENTS)
+        val notification = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(title)
             .setContentText(text)

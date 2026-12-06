@@ -13,5 +13,6 @@ data class ScheduleEvent(
     val startTime: Long,
     val endTime: Long,
     val isExam: Boolean = false,
-    val colorIndex: Int = 0
+    val colorIndex: Int = 0,
+    val soundUri: String? = null
 )

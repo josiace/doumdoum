@@ -18,6 +18,7 @@ object AlarmScheduler {
     const val EXTRA_TEXT = "extra_text"
     const val EXTRA_IS_EXAM = "extra_is_exam"
     const val EXTRA_OFFSET = "extra_offset"
+    const val EXTRA_SOUND = "extra_sound"
 
     private val EXAM_REMINDER_MINUTES = listOf(15, 60, 24 * 60)
     private val ALL_OFFSETS = EXAM_REMINDER_MINUTES + listOf(0)
@@ -59,6 +60,7 @@ object AlarmScheduler {
             putExtra(EXTRA_TEXT, textFor(context, event, offsetMinutes))
             putExtra(EXTRA_IS_EXAM, event.isExam)
             putExtra(EXTRA_OFFSET, offsetMinutes)
+            putExtra(EXTRA_SOUND, event.soundUri)
         }
         return PendingIntent.getBroadcast(
             context,

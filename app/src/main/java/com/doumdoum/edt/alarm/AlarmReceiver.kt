@@ -13,6 +13,7 @@ class AlarmReceiver : BroadcastReceiver() {
         val text = intent.getStringExtra(AlarmScheduler.EXTRA_TEXT) ?: ""
         val isExam = intent.getBooleanExtra(AlarmScheduler.EXTRA_IS_EXAM, false)
         val offset = intent.getIntExtra(AlarmScheduler.EXTRA_OFFSET, 0)
-        NotificationHelper.show(context, eventId, offset, title, text, isExam)
+        val sound = intent.getStringExtra(AlarmScheduler.EXTRA_SOUND)
+        NotificationHelper.show(context, eventId, offset, title, text, isExam, sound)
     }
 }

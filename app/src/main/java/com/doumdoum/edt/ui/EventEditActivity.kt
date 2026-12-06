@@ -2,18 +2,24 @@ package com.doumdoum.edt.ui
 
 import android.app.DatePickerDialog
 import android.app.TimePickerDialog
+import android.content.Intent
 import android.content.res.ColorStateList
+import android.media.RingtoneManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.IntentCompat
 import androidx.lifecycle.lifecycleScope
 import com.doumdoum.edt.R
 import com.doumdoum.edt.alarm.AlarmScheduler
 import com.doumdoum.edt.data.AppDatabase
 import com.doumdoum.edt.data.ScheduleEvent
 import com.doumdoum.edt.databinding.ActivityEventEditBinding
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -34,11 +40,23 @@ class EventEditActivity : AppCompatActivity() {
     private var startTime: LocalTime = LocalTime.of(8, 0)
     private var endTime: LocalTime = LocalTime.of(9, 0)
     private var selectedColor = 0
+    private var soundUri: String? = null
     private lateinit var paletteViews: List<View>
 
     private val dao by lazy { AppDatabase.get(this).eventDao() }
     private val dateFormat = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.getDefault())
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
+
+    private val ringtonePicker =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+            val uri = result.data?.let {
+                IntentCompat.getParcelableExtra(it, RingtoneManager.EXTRA_RINGTONE_PICKED_URI, Uri::class.java)
+            }
+            if (uri != null) {
+                soundUri = uri.toString()
+                refreshSoundField()
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -51,6 +69,8 @@ class EventEditActivity : AppCompatActivity() {
         binding.fieldDate.setOnClickListener { showDatePicker() }
         binding.fieldStart.setOnClickListener { showTimePicker(isStart = true) }
         binding.fieldEnd.setOnClickListener { showTimePicker(isStart = false) }
+        binding.fieldSound.setOnClickListener { showSoundDialog() }
+        refreshSoundField()
 
         binding.checkboxExam.setOnCheckedChangeListener { _, checked ->
             binding.examNote.visibility = if (checked) View.VISIBLE else View.GONE
@@ -82,6 +102,8 @@ class EventEditActivity : AppCompatActivity() {
         binding.fieldTeacher.setText(event.teacher)
         binding.checkboxExam.isChecked = event.isExam
         selectedColor = event.colorIndex
+        soundUri = event.soundUri
+        refreshSoundField()
         updatePaletteSelection()
 
         val zone = ZoneId.systemDefault()
@@ -115,6 +137,52 @@ class EventEditActivity : AppCompatActivity() {
             },
             current.hour, current.minute, true
         ).show()
+    }
+
+    private fun showSoundDialog() {
+        val options = arrayOf(
+            getString(R.string.sound_default),
+            getString(R.string.choose_ringtone)
+        )
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.field_sound)
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        soundUri = null
+                        refreshSoundField()
+                    }
+                    1 -> {
+                        val intent = Intent(RingtoneManager.ACTION_RINGTONE_PICKER).apply {
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_TYPE, RingtoneManager.TYPE_NOTIFICATION)
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_DEFAULT, true)
+                            putExtra(RingtoneManager.EXTRA_RINGTONE_SHOW_SILENT, false)
+                            soundUri?.let {
+                                putExtra(RingtoneManager.EXTRA_RINGTONE_EXISTING_URI, Uri.parse(it))
+                            }
+                        }
+                        ringtonePicker.launch(intent)
+                    }
+                }
+            }
+            .show()
+    }
+
+    private fun refreshSoundField() {
+        binding.fieldSound.setText(
+            if (soundUri == null) {
+                getString(R.string.sound_default)
+            } else {
+                ringtoneName(soundUri)
+            }
+        )
+    }
+
+    private fun ringtoneName(uri: String?): String = try {
+        RingtoneManager.getRingtone(this, Uri.parse(uri))?.getTitle(this)
+            ?: getString(R.string.sound_default)
+    } catch (e: Exception) {
+        getString(R.string.sound_default)
     }
 
     private fun refreshDateTimeFields() {
@@ -186,7 +254,8 @@ class EventEditActivity : AppCompatActivity() {
                 startTime = start.atZone(zone).toInstant().toEpochMilli(),
                 endTime = end.atZone(zone).toInstant().toEpochMilli(),
                 isExam = binding.checkboxExam.isChecked,
-                colorIndex = selectedColor
+                colorIndex = selectedColor,
+                soundUri = soundUri
             )
             val id = if (existing == null) {
                 dao.insert(event)

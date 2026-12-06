@@ -16,6 +16,9 @@
     <string name="field_date">Date</string>
     <string name="field_start">Heure de début</string>
     <string name="field_end">Heure de fin</string>
+    <string name="field_sound">Sonnerie de l\'alarme</string>
+    <string name="sound_default">Son par défaut</string>
+    <string name="choose_ringtone">Choisir une sonnerie…</string>
     <string name="checkbox_exam">C\'est un examen</string>
     <string name="exam_note">Des rappels seront envoyés 24 h, 1 h et 15 min avant, avec une alarme à l\'heure exacte.</string>
     <string name="color_label">Couleur</string>
