@@ -17,7 +17,8 @@ object DecelApi {
         val lastName: String,
         val level: Int,
         val xp: Int,
-        val dcBalance: Int
+        val dcBalance: Int,
+        val isStaff: Boolean = false
     )
 
     data class AuthResult(val token: String, val user: User)
@@ -111,6 +112,40 @@ object DecelApi {
         val subjectName: String,
         val dcPrice: Int,
         val isPurchased: Boolean
+    )
+
+    data class AdminStats(
+        val totalUsers: Int,
+        val totalCourses: Int,
+        val publishedCourses: Int,
+        val totalTds: Int,
+        val publishedTds: Int,
+        val totalExams: Int,
+        val activeExams: Int,
+        val pendingOrders: Int,
+        val completedOrders: Int
+    )
+
+    data class AdminItem(
+        val id: Long,
+        val title: String,
+        val description: String,
+        val subjectName: String,
+        val authorName: String,
+        val dcPrice: Int,
+        val isPublished: Boolean
+    )
+
+    data class AdminOrder(
+        val id: Long,
+        val userName: String,
+        val packName: String,
+        val dcAmount: Int,
+        val priceCfa: Int,
+        val method: String,
+        val reference: String,
+        val status: String,
+        val createdAt: String
     )
 
     fun login(email: String, password: String): AuthResult {
@@ -314,6 +349,70 @@ object DecelApi {
             )
         }
 
+    fun getAdminStats(token: String): AdminStats {
+        val root = request("/api/admin/overview/", "GET", token, null)
+        return AdminStats(
+            totalUsers = root.optInt("total_users"),
+            totalCourses = root.optInt("total_courses"),
+            publishedCourses = root.optInt("published_courses"),
+            totalTds = root.optInt("total_tds"),
+            publishedTds = root.optInt("published_tds"),
+            totalExams = root.optInt("total_exams"),
+            activeExams = root.optInt("active_exams"),
+            pendingOrders = root.optInt("pending_orders"),
+            completedOrders = root.optInt("completed_orders")
+        )
+    }
+
+    fun getAdminContent(token: String, type: String, published: Boolean?): List<AdminItem> {
+        val suffix = published?.let { "?published=$it" } ?: ""
+        val root = request("/api/admin/$type/$suffix", "GET", token, null)
+        return results(root).mapNotNull { item ->
+            AdminItem(
+                id = item.optLong("id"),
+                title = item.optString("title"),
+                description = item.optString("description"),
+                subjectName = item.optString("subject_name"),
+                authorName = item.optString("author_name"),
+                dcPrice = item.optInt("dc_price"),
+                isPublished = item.optBoolean("is_published")
+            )
+        }
+    }
+
+    fun setAdminPublished(token: String, type: String, id: Long, published: Boolean): String {
+        val action = if (published) "publish" else "unpublish"
+        val root = request("/api/admin/$type/$id/$action/", "POST", token, JSONObject())
+        return root.optString("message")
+    }
+
+    fun getAdminOrders(token: String, status: String): List<AdminOrder> {
+        val root = request("/api/admin/orders/?status=$status", "GET", token, null)
+        return results(root).mapNotNull { item ->
+            AdminOrder(
+                id = item.optLong("id"),
+                userName = item.optJSONObject("user")?.optString("email") ?: "",
+                packName = item.optJSONObject("pack")?.optString("name") ?: "",
+                dcAmount = item.optInt("dc_amount"),
+                priceCfa = item.optInt("price_paid_cfa"),
+                method = item.optString("payment_method"),
+                reference = item.optString("transaction_reference"),
+                status = item.optString("status"),
+                createdAt = item.optString("created_at")
+            )
+        }
+    }
+
+    fun validateAdminOrder(token: String, id: Long): String {
+        val root = request("/api/admin/orders/$id/validate/", "POST", token, JSONObject())
+        return root.optString("message")
+    }
+
+    fun rejectAdminOrder(token: String, id: Long): String {
+        val root = request("/api/admin/orders/$id/reject/", "POST", token, JSONObject())
+        return root.optString("message")
+    }
+
     private fun toAuthResult(root: JSONObject, fallbackEmail: String): AuthResult =
         AuthResult(
             token = root.optString("token"),
@@ -327,7 +426,8 @@ object DecelApi {
         lastName = item.optString("last_name"),
         level = item.optInt("level"),
         xp = item.optInt("total_xp"),
-        dcBalance = item.optInt("dc_balance")
+        dcBalance = item.optInt("dc_balance"),
+        isStaff = item.optBoolean("is_staff")
     )
 
     private fun results(root: JSONObject): List<JSONObject> {

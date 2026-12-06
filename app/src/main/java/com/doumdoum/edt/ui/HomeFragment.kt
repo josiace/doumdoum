@@ -39,6 +39,12 @@ class HomeFragment : Fragment() {
         binding.buttonWallet.setOnClickListener {
             startActivity(Intent(requireContext(), WalletActivity::class.java))
         }
+        if (Session.user(requireContext()).isStaff) {
+            binding.buttonAdmin.visibility = View.VISIBLE
+            binding.buttonAdmin.setOnClickListener {
+                startActivity(Intent(requireContext(), AdminActivity::class.java))
+            }
+        }
         binding.buttonLogout.setOnClickListener { confirmLogout() }
         binding.cardReferral.setOnClickListener { copyReferralCode() }
     }

@@ -146,4 +146,27 @@
     <string name="exam_take_best">⭐ Meilleure tentative</string>
     <string name="exam_take_question_result">%1$s %2$s</string>
     <string name="exam_take_back">Retour aux examens</string>
+    <string name="admin_title">Administration</string>
+    <string name="admin_subtitle">Gestion de la plateforme</string>
+    <string name="admin_tab_courses">Cours</string>
+    <string name="admin_tab_tds">TDs</string>
+    <string name="admin_tab_orders">Commandes</string>
+    <string name="admin_filter_all">Tous</string>
+    <string name="admin_filter_unpublished">À publier</string>
+    <string name="admin_filter_published">Publiés</string>
+    <string name="admin_empty">Aucun élément</string>
+    <string name="admin_publish">Publier</string>
+    <string name="admin_unpublish">Dépublier</string>
+    <string name="admin_published_badge">✓ Publié</string>
+    <string name="admin_unpublished_badge">Non publié</string>
+    <string name="admin_validate">Valider</string>
+    <string name="admin_reject">Rejeter</string>
+    <string name="admin_stat_users">👥 %1$d utilisateurs inscrits</string>
+    <string name="admin_stat_courses">📚 Cours : %1$d publiés / %2$d</string>
+    <string name="admin_stat_tds">📝 TDs : %1$d publiés / %2$d</string>
+    <string name="admin_stat_exams">🎓 Examens : %1$d actifs / %2$d</string>
+    <string name="admin_stat_orders">💰 %1$d commande(s) en attente</string>
+    <string name="admin_item_subtitle">%1$s • %2$s • %3$d DC</string>
+    <string name="admin_order_line">%1$s — %2$s (%3$d DC, %4$d FCFA)</string>
+    <string name="admin_order_ref">Réf. : %1$s • %2$s</string>
 </resources>

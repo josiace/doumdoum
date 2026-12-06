@@ -41,6 +41,11 @@
             android:parentActivityName=".MainActivity" />
 
         <activity
+            android:name=".ui.AdminActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".ui.EventEditActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

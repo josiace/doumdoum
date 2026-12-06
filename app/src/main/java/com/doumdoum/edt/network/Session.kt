@@ -12,6 +12,7 @@ object Session {
     private const val KEY_LEVEL = "level"
     private const val KEY_XP = "xp"
     private const val KEY_DC_BALANCE = "dc_balance"
+    private const val KEY_IS_STAFF = "is_staff"
 
     fun token(context: Context): String? =
         prefs(context).getString(KEY_TOKEN, null)
@@ -25,6 +26,7 @@ object Session {
             .putInt(KEY_LEVEL, user.level)
             .putInt(KEY_XP, user.xp)
             .putInt(KEY_DC_BALANCE, user.dcBalance)
+            .putBoolean(KEY_IS_STAFF, user.isStaff)
             .apply()
     }
 
@@ -36,7 +38,8 @@ object Session {
             lastName = p.getString(KEY_LAST_NAME, "") ?: "",
             level = p.getInt(KEY_LEVEL, 1),
             xp = p.getInt(KEY_XP, 0),
-            dcBalance = p.getInt(KEY_DC_BALANCE, 0)
+            dcBalance = p.getInt(KEY_DC_BALANCE, 0),
+            isStaff = p.getBoolean(KEY_IS_STAFF, false)
         )
     }
 

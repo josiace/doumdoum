@@ -12,8 +12,8 @@ android {
         applicationId = "com.decel.mobile"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "2.1"
+        versionCode = 5
+        versionName = "2.2"
     }
 
     buildTypes {
