@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#4F46E5</color>
+    <color name="primary">#6366F1</color>
     <color name="on_primary">#FFFFFF</color>
     <color name="primary_container">#E0E7FF</color>
     <color name="on_primary_container">#1E1B4B</color>
     <color name="exam_red">#DC2626</color>
-    <color name="ic_launcher_background">#4F46E5</color>
+    <color name="success_green">#16A34A</color>
+    <color name="warning_orange">#F59E0B</color>
+    <color name="ic_launcher_background">#6366F1</color>
 
     <array name="event_colors">
         <item>#4F46E5</item>

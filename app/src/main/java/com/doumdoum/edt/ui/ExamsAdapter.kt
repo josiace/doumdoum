@@ -4,25 +4,25 @@ import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.doumdoum.edt.R
-import com.doumdoum.edt.databinding.ItemDecelExamBinding
+import com.doumdoum.edt.databinding.ItemExamBinding
 import com.doumdoum.edt.network.DecelApi
 
-class DecelExamAdapter(
-    private val onAdd: (DecelApi.DecelExam) -> Unit
-) : RecyclerView.Adapter<DecelExamAdapter.Holder>() {
+class ExamsAdapter(
+    private val onPlan: (DecelApi.Exam) -> Unit
+) : RecyclerView.Adapter<ExamsAdapter.Holder>() {
 
-    private val items = mutableListOf<DecelApi.DecelExam>()
+    private val items = mutableListOf<DecelApi.Exam>()
 
-    fun submit(exams: List<DecelApi.DecelExam>) {
+    fun submit(exams: List<DecelApi.Exam>) {
         items.clear()
         items.addAll(exams)
         notifyDataSetChanged()
     }
 
-    class Holder(val binding: ItemDecelExamBinding) : RecyclerView.ViewHolder(binding.root)
+    class Holder(val binding: ItemExamBinding) : RecyclerView.ViewHolder(binding.root)
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): Holder =
-        Holder(ItemDecelExamBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+        Holder(ItemExamBinding.inflate(LayoutInflater.from(parent.context), parent, false))
 
     override fun getItemCount(): Int = items.size
 
@@ -33,6 +33,6 @@ class DecelExamAdapter(
         holder.binding.examMeta.text = holder.binding.root.context.getString(
             R.string.decel_meta, exam.durationMinutes, exam.questionCount
         )
-        holder.binding.buttonAdd.setOnClickListener { onAdd(exam) }
+        holder.binding.buttonAdd.setOnClickListener { onPlan(exam) }
     }
 }

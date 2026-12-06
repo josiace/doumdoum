@@ -1,10 +1,75 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">DoumEDT</string>
+    <string name="app_name">DECEL</string>
 
     <string name="nav_week">Semaine</string>
     <string name="nav_month">Mois</string>
-    <string name="nav_decel">DECEL</string>
+    <string name="nav_home">Accueil</string>
+    <string name="nav_exams">Examens</string>
+    <string name="nav_content">Cours</string>
+    <string name="nav_edt">EDT</string>
+
+    <string name="auth_subtitle">Apprends, passe des examens, gagne des DC</string>
+    <string name="auth_link_register">Pas encore de compte ? Crée-en un</string>
+    <string name="auth_link_login">Déjà un compte ? Se connecter</string>
+    <string name="auth_register">Créer mon compte</string>
+    <string name="auth_fill_all">Remplis tous les champs</string>
+    <string name="auth_password_mismatch">Les mots de passe ne correspondent pas</string>
+    <string name="field_username">Nom d\'utilisateur</string>
+    <string name="field_first_name">Prénom</string>
+    <string name="field_last_name">Nom</string>
+    <string name="field_phone">Numéro de téléphone</string>
+    <string name="field_country">Pays</string>
+    <string name="field_password_confirm">Confirmer le mot de passe</string>
+
+    <string name="home_welcome">Bonjour %1$s 👋</string>
+    <string name="home_level">Niveau %1$d</string>
+    <string name="home_xp">%1$d XP</string>
+    <string name="home_dc_balance">%1$d DC</string>
+    <string name="home_open_wallet">Portefeuille &amp; Packs DC</string>
+    <string name="home_referral_title">Mon code de parrainage</string>
+    <string name="home_no_referral">—</string>
+    <string name="home_referral_hint">Appuie pour copier et partager ton code</string>
+    <string name="home_referral_copied">Code copié ✓</string>
+
+    <string name="exams_title">Examens</string>
+    <string name="exams_sessions_title">Mes sessions d\'examen</string>
+    <string name="exams_no_sessions">Aucune session passée pour l\'instant</string>
+
+    <string name="content_courses">Cours</string>
+    <string name="content_tds">TD</string>
+    <string name="content_empty">Aucun contenu disponible.</string>
+    <string name="content_purchased">Acheté ✓</string>
+    <string name="content_price">%1$d DC</string>
+    <string name="content_no_description">Pas de description.</string>
+
+    <string name="wallet_title">Portefeuille DC</string>
+    <string name="wallet_recharge_title">Recharger avec un code</string>
+    <string name="wallet_code_hint">Code de recharge</string>
+    <string name="wallet_recharge">OK</string>
+    <string name="wallet_code_required">Entre un code</string>
+    <string name="wallet_packs_title">Packs DC</string>
+    <string name="wallet_popular">Populaire</string>
+    <string name="wallet_order">Commander</string>
+    <string name="wallet_order_for">Commander %1$s</string>
+    <string name="wallet_orders_title">Mes commandes</string>
+    <string name="wallet_transactions_title">Transactions</string>
+    <string name="wallet_transaction_meta">%1$d DC → solde %2$d • %3$s</string>
+    <string name="wallet_pack_details">%1$d DC — %2$d FCFA</string>
+    <string name="wallet_price">%1$d FCFA</string>
+    <string name="pay_orange">Envoie %1$s au +223 74 15 20 49 (Orange Money)</string>
+    <string name="pay_wave">Envoie %1$s au +223 69 54 93 91 (Wave)</string>
+    <string name="pay_bank">Pour %1$s : virement, contacte afletounoudouprince5@gmail.com</string>
+    <string name="pay_cash">Pour %1$s : espèces, contacte afletounoudouprince5@gmail.com</string>
+    <string name="wallet_reference_hint">Référence de la transaction</string>
+    <string name="wallet_reference_required">Entre la référence de la transaction</string>
+    <string name="wallet_order_send">Envoyer la commande</string>
+    <string name="wallet_order_created">Commande envoyée ! En attente de validation.</string>
+    <string name="wallet_order_title">%1$s (+%2$d DC)</string>
+    <string name="wallet_order_meta">%1$d FCFA • %2$s</string>
+    <string name="status_completed">Validée</string>
+    <string name="status_rejected">Rejetée</string>
+    <string name="status_pending">En attente</string>
 
     <string name="empty_view">Aucun événement.\nAppuie sur + pour en ajouter un.</string>
 

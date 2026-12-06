@@ -14,9 +14,11 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.doumdoum.edt.alarm.NotificationHelper
 import com.doumdoum.edt.databinding.ActivityMainBinding
-import com.doumdoum.edt.ui.DecelFragment
-import com.doumdoum.edt.ui.MonthFragment
-import com.doumdoum.edt.ui.WeekFragment
+import com.doumdoum.edt.network.Session
+import com.doumdoum.edt.ui.ContentFragment
+import com.doumdoum.edt.ui.EdtFragment
+import com.doumdoum.edt.ui.ExamsFragment
+import com.doumdoum.edt.ui.HomeFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
@@ -31,26 +33,36 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        if (Session.token(this) == null) {
+            startActivity(Intent(this, com.doumdoum.edt.ui.AuthActivity::class.java))
+            finish()
+            return
+        }
+
         NotificationHelper.createChannels(this)
         requestNotificationPermissionIfNeeded()
         checkExactAlarmPermission()
 
         if (savedInstanceState == null) {
-            show(WeekFragment())
+            show(HomeFragment())
         }
 
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
-                R.id.nav_week -> {
-                    show(WeekFragment())
+                R.id.nav_home -> {
+                    show(HomeFragment())
                     true
                 }
-                R.id.nav_month -> {
-                    show(MonthFragment())
+                R.id.nav_exams -> {
+                    show(ExamsFragment())
                     true
                 }
-                R.id.nav_decel -> {
-                    show(DecelFragment())
+                R.id.nav_content -> {
+                    show(ContentFragment())
+                    true
+                }
+                R.id.nav_edt -> {
+                    show(EdtFragment())
                     true
                 }
                 else -> false

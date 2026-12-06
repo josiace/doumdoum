@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
-        android:id="@+id/nav_week"
-        android:icon="@drawable/ic_calendar"
-        android:title="@string/nav_week" />
+        android:id="@+id/nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="@string/nav_home" />
     <item
-        android:id="@+id/nav_month"
-        android:icon="@drawable/ic_month"
-        android:title="@string/nav_month" />
-    <item
-        android:id="@+id/nav_decel"
+        android:id="@+id/nav_exams"
         android:icon="@drawable/ic_decel"
-        android:title="@string/nav_decel" />
+        android:title="@string/nav_exams" />
+    <item
+        android:id="@+id/nav_content"
+        android:icon="@drawable/ic_book"
+        android:title="@string/nav_content" />
+    <item
+        android:id="@+id/nav_edt"
+        android:icon="@drawable/ic_calendar"
+        android:title="@string/nav_edt" />
 </menu>
