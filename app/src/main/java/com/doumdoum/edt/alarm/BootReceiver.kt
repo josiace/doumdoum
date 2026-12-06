@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.doumdoum.edt.data.AppDatabase
+import com.doumdoum.edt.widget.NextEventWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -23,6 +24,8 @@ class BootReceiver : BroadcastReceiver() {
             try {
                 val dao = AppDatabase.get(appContext).eventDao()
                 dao.upcoming(System.currentTimeMillis()).forEach { AlarmScheduler.schedule(appContext, it) }
+                AlarmScheduler.scheduleDailySummary(appContext)
+                NextEventWidgetProvider.refresh(appContext)
             } finally {
                 pending.finish()
             }

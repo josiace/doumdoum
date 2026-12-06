@@ -10,9 +10,12 @@ import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
 import android.view.View
 import androidx.fragment.app.Fragment
+import com.doumdoum.edt.alarm.AlarmScheduler
 import com.doumdoum.edt.alarm.NotificationHelper
 import com.doumdoum.edt.databinding.ActivityMainBinding
 import com.doumdoum.edt.network.Session
@@ -20,6 +23,8 @@ import com.doumdoum.edt.ui.ContentFragment
 import com.doumdoum.edt.ui.EdtFragment
 import com.doumdoum.edt.ui.ExamsFragment
 import com.doumdoum.edt.ui.HomeFragment
+import com.doumdoum.edt.ui.ThemeHelper
+import com.doumdoum.edt.widget.NextEventWidgetProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 class MainActivity : AppCompatActivity() {
@@ -31,6 +36,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeHelper.apply(this)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -43,6 +49,8 @@ class MainActivity : AppCompatActivity() {
         NotificationHelper.createChannels(this)
         requestNotificationPermissionIfNeeded()
         checkExactAlarmPermission()
+        AlarmScheduler.scheduleDailySummary(this)
+        NextEventWidgetProvider.refresh(this)
 
         if (savedInstanceState == null) {
             show(HomeFragment())
@@ -78,6 +86,36 @@ class MainActivity : AppCompatActivity() {
         binding.fabAdd.setOnClickListener {
             startActivity(Intent(this, com.doumdoum.edt.ui.EventEditActivity::class.java))
         }
+
+        checkBiometricLock()
+    }
+
+    private fun checkBiometricLock() {
+        if (!Session.flag(this, Session.FLAG_BIOMETRIC, false)) return
+        val manager = BiometricManager.from(this)
+        if (manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK) !=
+            BiometricManager.BIOMETRIC_SUCCESS
+        ) return
+        binding.root.visibility = View.INVISIBLE
+        val prompt = BiometricPrompt(
+            this,
+            ContextCompat.getMainExecutor(this),
+            object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    binding.root.visibility = View.VISIBLE
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    finish()
+                }
+            }
+        )
+        val info = BiometricPrompt.PromptInfo.Builder()
+            .setTitle(getString(R.string.biometric_title))
+            .setSubtitle(getString(R.string.biometric_subtitle))
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_WEAK)
+            .build()
+        prompt.authenticate(info)
     }
 
     private fun show(fragment: Fragment) {

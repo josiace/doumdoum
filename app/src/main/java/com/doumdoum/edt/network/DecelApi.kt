@@ -230,18 +230,18 @@ object DecelApi {
         )
     }
 
-    fun getExams(token: String): List<Exam> {
-        val root = request("/api/exams/", "GET", token, null)
-        return results(root).mapNotNull { item ->
-            Exam(
-                id = item.optLong("id"),
-                title = item.optString("title"),
-                subjectName = item.optString("subject_name"),
-                durationMinutes = item.optInt("duration_minutes"),
-                questionCount = item.optInt("question_count")
-            )
+    fun getExams(token: String): List<Exam> =
+        cachedList(token, "exams", "/api/exams/") { root ->
+            results(root).mapNotNull { item ->
+                Exam(
+                    id = item.optLong("id"),
+                    title = item.optString("title"),
+                    subjectName = item.optString("subject_name"),
+                    durationMinutes = item.optInt("duration_minutes"),
+                    questionCount = item.optInt("question_count")
+                )
+            }
         }
-    }
 
     fun startExam(token: String, examId: Long): ExamStart {
         val root = request("/api/exams/$examId/start/", "POST", token, JSONObject())
@@ -326,10 +326,10 @@ object DecelApi {
     }
 
     fun getCourses(token: String): List<ContentItem> =
-        getContent(request("/api/courses/", "GET", token, null))
+        cachedList(token, "courses", "/api/courses/", ::getContent)
 
     fun getTDs(token: String): List<ContentItem> =
-        getContent(request("/api/tds/", "GET", token, null))
+        cachedList(token, "tds", "/api/tds/", ::getContent)
 
     fun myReferralCode(token: String): String {
         val root = request("/api/referrals/my_code/", "GET", token, null)
@@ -429,6 +429,23 @@ object DecelApi {
         dcBalance = item.optInt("dc_balance"),
         isStaff = item.optBoolean("is_staff")
     )
+
+    private inline fun <T> cachedList(
+        token: String,
+        key: String,
+        path: String,
+        parse: (JSONObject) -> List<T>
+    ): List<T> {
+        return try {
+            val root = request(path, "GET", token, null)
+            Session.cachePut(key, root.toString())
+            parse(root)
+        } catch (e: IOException) {
+            if (e.message?.contains("401") == true) throw e
+            val raw = Session.cacheGet(key) ?: throw e
+            parse(JSONObject(raw))
+        }
+    }
 
     private fun results(root: JSONObject): List<JSONObject> {
         val array = root.optJSONArray("results") ?: return emptyList()

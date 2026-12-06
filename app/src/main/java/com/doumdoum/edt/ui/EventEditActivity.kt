@@ -19,6 +19,7 @@ import com.doumdoum.edt.alarm.AlarmScheduler
 import com.doumdoum.edt.data.AppDatabase
 import com.doumdoum.edt.data.ScheduleEvent
 import com.doumdoum.edt.databinding.ActivityEventEditBinding
+import com.doumdoum.edt.widget.NextEventWidgetProvider
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -60,6 +61,7 @@ class EventEditActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeHelper.apply(this)
         binding = ActivityEventEditBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
@@ -251,6 +253,28 @@ class EventEditActivity : AppCompatActivity() {
 
         val zone = ZoneId.systemDefault()
         val context = this
+        val startMillis = start.atZone(zone).toInstant().toEpochMilli()
+        val endMillis = end.atZone(zone).toInstant().toEpochMilli()
+        lifecycleScope.launch {
+            val conflicts = withContext(Dispatchers.IO) {
+                dao.overlapping(startMillis, endMillis, loadedEvent?.id ?: 0)
+            }
+            if (conflicts.isEmpty()) {
+                persist(title, startMillis, endMillis)
+            } else {
+                MaterialAlertDialogBuilder(context)
+                    .setTitle(R.string.conflict_title)
+                    .setMessage(context.getString(R.string.conflict_message, conflicts.first().title))
+                    .setPositiveButton(R.string.save) { _, _ -> persist(title, startMillis, endMillis) }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+    }
+
+    private fun persist(title: String, startMillis: Long, endMillis: Long) {
+        val zone = ZoneId.systemDefault()
+        val context = this
         lifecycleScope.launch(Dispatchers.IO) {
             val existing = loadedEvent
             if (existing != null) {
@@ -262,8 +286,8 @@ class EventEditActivity : AppCompatActivity() {
                 subject = binding.fieldSubject.text?.toString()?.trim().orEmpty(),
                 room = binding.fieldRoom.text?.toString()?.trim().orEmpty(),
                 teacher = binding.fieldTeacher.text?.toString()?.trim().orEmpty(),
-                startTime = start.atZone(zone).toInstant().toEpochMilli(),
-                endTime = end.atZone(zone).toInstant().toEpochMilli(),
+                startTime = startMillis,
+                endTime = endMillis,
                 isExam = binding.checkboxExam.isChecked,
                 colorIndex = selectedColor,
                 soundUri = soundUri
@@ -275,6 +299,7 @@ class EventEditActivity : AppCompatActivity() {
                 event.id
             }
             AlarmScheduler.schedule(context, event.copy(id = id))
+            NextEventWidgetProvider.refresh(context)
             withContext(Dispatchers.Main) { finish() }
         }
     }
@@ -285,6 +310,7 @@ class EventEditActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             AlarmScheduler.cancel(context, event)
             dao.delete(event)
+            NextEventWidgetProvider.refresh(context)
             withContext(Dispatchers.Main) { finish() }
         }
     }

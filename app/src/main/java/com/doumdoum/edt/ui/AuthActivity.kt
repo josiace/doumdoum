@@ -22,6 +22,7 @@ class AuthActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeHelper.apply(this)
         binding = ActivityAuthBinding.inflate(layoutInflater)
         setContentView(binding.root)
 

@@ -39,6 +39,9 @@ class HomeFragment : Fragment() {
         binding.buttonWallet.setOnClickListener {
             startActivity(Intent(requireContext(), WalletActivity::class.java))
         }
+        binding.buttonSettings.setOnClickListener {
+            startActivity(Intent(requireContext(), SettingsActivity::class.java))
+        }
         if (Session.user(requireContext()).isStaff) {
             binding.buttonAdmin.visibility = View.VISIBLE
             binding.buttonAdmin.setOnClickListener {

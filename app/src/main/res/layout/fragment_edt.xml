@@ -8,10 +8,22 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="16dp"
-        android:paddingEnd="16dp"
+        android:paddingEnd="8dp"
         android:paddingTop="12dp">
+
+        <TextView
+            android:id="@+id/toggle_day"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:padding="12dp"
+            android:text="@string/nav_day"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textColor="?attr/colorPrimary" />
 
         <TextView
             android:id="@+id/toggle_week"
@@ -34,6 +46,26 @@
             android:text="@string/nav_month"
             android:textAppearance="?attr/textAppearanceTitleMedium"
             android:textColor="?attr/colorPrimary" />
+
+        <TextView
+            android:id="@+id/button_stats"
+            android:layout_width="40dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="@string/stats_emoji"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/stats_title" />
+
+        <TextView
+            android:id="@+id/button_export"
+            android:layout_width="40dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:text="@string/export_emoji"
+            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/edt_export" />
     </LinearLayout>
 
     <View

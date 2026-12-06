@@ -8,6 +8,8 @@ import android.os.Build
 import com.doumdoum.edt.R
 import com.doumdoum.edt.data.ScheduleEvent
 import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 
@@ -19,9 +21,15 @@ object AlarmScheduler {
     const val EXTRA_IS_EXAM = "extra_is_exam"
     const val EXTRA_OFFSET = "extra_offset"
     const val EXTRA_SOUND = "extra_sound"
+    const val EXTRA_DND_RESTORE = "extra_dnd_restore"
+    const val EXTRA_DAILY_SUMMARY = "extra_daily_summary"
+
+    const val DND_RESTORE_OFFSET = 900
 
     private val EXAM_REMINDER_MINUTES = listOf(15, 60, 24 * 60)
-    private val ALL_OFFSETS = EXAM_REMINDER_MINUTES + listOf(0)
+    private val ALL_OFFSETS = EXAM_REMINDER_MINUTES + listOf(0, DND_RESTORE_OFFSET)
+
+    private const val SUMMARY_REQUEST_CODE = 999_001
 
     private val timeFormat = DateTimeFormatter.ofPattern("HH:mm")
 
@@ -29,12 +37,16 @@ object AlarmScheduler {
         (eventId * 1000 + offsetMinutes).toInt()
 
     private fun offsetsFor(event: ScheduleEvent): List<Int> =
-        if (event.isExam) ALL_OFFSETS else listOf(0)
+        if (event.isExam) EXAM_REMINDER_MINUTES + listOf(0, DND_RESTORE_OFFSET) else listOf(0)
 
     fun schedule(context: Context, event: ScheduleEvent) {
         val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         offsetsFor(event).forEach { offset ->
-            val triggerAt = event.startTime - offset * 60_000L
+            val triggerAt = if (offset == DND_RESTORE_OFFSET) {
+                event.endTime + 60_000L
+            } else {
+                event.startTime - offset * 60_000L
+            }
             if (triggerAt <= System.currentTimeMillis()) return@forEach
             val pending = pendingIntent(context, event, offset)
             val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
@@ -53,6 +65,32 @@ object AlarmScheduler {
         }
     }
 
+    fun scheduleDailySummary(context: Context) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        var next = LocalDate.now().atTime(20, 0)
+        if (!next.isAfter(LocalDateTime.now())) next = next.plusDays(1)
+        val triggerAt = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+        if (canExact) {
+            manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, summaryPendingIntent(context))
+        } else {
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerAt, summaryPendingIntent(context))
+        }
+    }
+
+    fun cancelDailySummary(context: Context) {
+        val manager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        manager.cancel(summaryPendingIntent(context))
+    }
+
+    private fun summaryPendingIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
+            context,
+            SUMMARY_REQUEST_CODE,
+            Intent(context, AlarmReceiver::class.java).putExtra(EXTRA_DAILY_SUMMARY, true),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
     private fun pendingIntent(context: Context, event: ScheduleEvent, offsetMinutes: Int): PendingIntent {
         val intent = Intent(context, AlarmReceiver::class.java).apply {
             putExtra(EXTRA_EVENT_ID, event.id)
@@ -61,6 +99,7 @@ object AlarmScheduler {
             putExtra(EXTRA_IS_EXAM, event.isExam)
             putExtra(EXTRA_OFFSET, offsetMinutes)
             putExtra(EXTRA_SOUND, event.soundUri)
+            putExtra(EXTRA_DND_RESTORE, offsetMinutes == DND_RESTORE_OFFSET)
         }
         return PendingIntent.getBroadcast(
             context,

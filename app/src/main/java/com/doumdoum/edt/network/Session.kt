@@ -13,6 +13,13 @@ object Session {
     private const val KEY_XP = "xp"
     private const val KEY_DC_BALANCE = "dc_balance"
     private const val KEY_IS_STAFF = "is_staff"
+    private const val KEY_FLAG_PREFIX = "flag_"
+    private const val KEY_CACHE_PREFIX = "cache_"
+
+    const val FLAG_BIOMETRIC = "biometric"
+    const val FLAG_DYNAMIC_COLORS = "dynamic_colors"
+    const val FLAG_DND_EXAMS = "dnd_exams"
+    const val FLAG_DAILY_SUMMARY = "daily_summary"
 
     fun token(context: Context): String? =
         prefs(context).getString(KEY_TOKEN, null)
@@ -44,6 +51,20 @@ object Session {
     }
 
     fun updateUser(context: Context, user: DecelApi.User) = saveAuth(context, token(context) ?: "", user)
+
+    fun flag(context: Context, key: String, default: Boolean): Boolean =
+        prefs(context).getBoolean(KEY_FLAG_PREFIX + key, default)
+
+    fun setFlag(context: Context, key: String, value: Boolean) {
+        prefs(context).edit().putBoolean(KEY_FLAG_PREFIX + key, value).apply()
+    }
+
+    fun cachePut(context: Context, key: String, value: String) {
+        prefs(context).edit().putString(KEY_CACHE_PREFIX + key, value).apply()
+    }
+
+    fun cacheGet(context: Context, key: String): String? =
+        prefs(context).getString(KEY_CACHE_PREFIX + key, null)
 
     fun clear(context: Context) {
         prefs(context).edit().clear().apply()
