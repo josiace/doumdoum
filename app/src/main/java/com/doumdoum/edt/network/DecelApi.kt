@@ -51,6 +51,40 @@ object DecelApi {
         val createdAt: String
     )
 
+    data class ExamChoice(val id: Long, val label: String?, val text: String)
+
+    data class ExamQuestion(
+        val id: Long,
+        val text: String,
+        val order: Int,
+        val choices: List<ExamChoice>
+    )
+
+    data class ExamStart(
+        val sessionId: Long,
+        val timeRemainingSeconds: Int?,
+        val questions: List<ExamQuestion>
+    )
+
+    data class QuestionResult(
+        val questionId: Long,
+        val questionText: String,
+        val isCorrect: Boolean,
+        val correctChoiceIds: List<Long>
+    )
+
+    data class ExamSubmitResult(
+        val score: Int,
+        val passed: Boolean,
+        val correctCount: Int,
+        val wrongCount: Int,
+        val totalQuestions: Int,
+        val netXp: Int,
+        val dcEarned: Int,
+        val isBestAttempt: Boolean,
+        val questionResults: List<QuestionResult>
+    )
+
     data class Exam(
         val id: Long,
         val title: String,
@@ -172,6 +206,73 @@ object DecelApi {
                 questionCount = item.optInt("question_count")
             )
         }
+    }
+
+    fun startExam(token: String, examId: Long): ExamStart {
+        val root = request("/api/exams/$examId/start/", "POST", token, JSONObject())
+        val questions = mutableListOf<ExamQuestion>()
+        val questionArray = root.optJSONArray("questions") ?: JSONArray()
+        for (i in 0 until questionArray.length()) {
+            val question = questionArray.optJSONObject(i) ?: continue
+            val choices = mutableListOf<ExamChoice>()
+            val choiceArray = question.optJSONArray("choices") ?: JSONArray()
+            for (j in 0 until choiceArray.length()) {
+                val choice = choiceArray.optJSONObject(j) ?: continue
+                choices += ExamChoice(
+                    id = choice.optLong("id"),
+                    label = if (choice.isNull("label")) null else choice.optString("label"),
+                    text = choice.optString("text")
+                )
+            }
+            questions += ExamQuestion(
+                id = question.optLong("id"),
+                text = question.optString("text"),
+                order = question.optInt("order"),
+                choices = choices
+            )
+        }
+        return ExamStart(
+            sessionId = root.optLong("session_id"),
+            timeRemainingSeconds = if (root.isNull("time_remaining_seconds")) null else root.optInt("time_remaining_seconds"),
+            questions = questions
+        )
+    }
+
+    fun submitExam(token: String, examId: Long, answers: Map<Long, List<Long>>): ExamSubmitResult {
+        val payload = JSONObject()
+        answers.forEach { (questionId, choiceIds) ->
+            val array = JSONArray()
+            choiceIds.forEach { array.put(it) }
+            payload.put(questionId.toString(), array)
+        }
+        val root = request("/api/exams/$examId/submit/", "POST", token, JSONObject().put("answers", payload))
+        val questionResults = mutableListOf<QuestionResult>()
+        val resultArray = root.optJSONArray("question_results") ?: JSONArray()
+        for (i in 0 until resultArray.length()) {
+            val item = resultArray.optJSONObject(i) ?: continue
+            val correctIds = mutableListOf<Long>()
+            val correctArray = item.optJSONArray("correct_choice_ids") ?: JSONArray()
+            for (j in 0 until correctArray.length()) {
+                correctIds += correctArray.optLong(j)
+            }
+            questionResults += QuestionResult(
+                questionId = item.optLong("question_id"),
+                questionText = item.optString("question_text"),
+                isCorrect = item.optBoolean("is_correct"),
+                correctChoiceIds = correctIds
+            )
+        }
+        return ExamSubmitResult(
+            score = root.optInt("score"),
+            passed = root.optBoolean("passed"),
+            correctCount = root.optInt("correct_count"),
+            wrongCount = root.optInt("wrong_count"),
+            totalQuestions = root.optInt("total_questions"),
+            netXp = root.optInt("net_xp"),
+            dcEarned = root.optInt("dc_earned"),
+            isBestAttempt = root.optBoolean("is_best_attempt"),
+            questionResults = questionResults
+        )
     }
 
     fun getSessions(token: String): List<SessionResult> {

@@ -31,6 +31,11 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.ExamTakeActivity"
+            android:exported="false"
+            android:parentActivityName=".MainActivity" />
+
+        <activity
             android:name=".ui.WalletActivity"
             android:exported="false"
             android:parentActivityName=".MainActivity" />

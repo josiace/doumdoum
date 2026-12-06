@@ -37,7 +37,10 @@ class ExamsFragment : Fragment() {
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
-        val adapter = ExamsAdapter(onPlan = { exam -> planExam(exam) })
+        val adapter = ExamsAdapter(
+            onPlan = { exam -> planExam(exam) },
+            onTake = { exam -> takeExam(exam) }
+        )
         binding.recyclerExams.layoutManager = LinearLayoutManager(requireContext())
         binding.recyclerExams.adapter = adapter
 
@@ -95,6 +98,14 @@ class ExamsFragment : Fragment() {
                 handleAuthError(context, e)
             }
         }
+    }
+
+    private fun takeExam(exam: DecelApi.Exam) {
+        startActivity(
+            Intent(requireContext(), ExamTakeActivity::class.java)
+                .putExtra(ExamTakeActivity.EXTRA_EXAM_ID, exam.id)
+                .putExtra(ExamTakeActivity.EXTRA_EXAM_TITLE, exam.title)
+        )
     }
 
     private fun planExam(exam: DecelApi.Exam) {

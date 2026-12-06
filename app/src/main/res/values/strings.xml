@@ -133,4 +133,17 @@
         <item quantity="one">%1$d examen</item>
         <item quantity="other">%1$d examens</item>
     </plurals>
+    <string name="exam_take_title">Passer l\'examen</string>
+    <string name="exam_take_button">Passer</string>
+    <string name="exam_take_submit">Soumettre mes réponses</string>
+    <string name="exam_take_question">%1$d. %2$s</string>
+    <string name="exam_take_answer_all">Répondez à toutes les questions avant de soumettre.</string>
+    <string name="exam_take_time_up">⏰ Temps écoulé</string>
+    <string name="exam_take_score">Score : %1$d%%</string>
+    <string name="exam_take_passed">Examen réussi !</string>
+    <string name="exam_take_failed">Examen raté — réessaie pour progresser.</string>
+    <string name="exam_take_rewards">%1$d/%2$d bonnes réponses • %3$d XP • +%4$d DC</string>
+    <string name="exam_take_best">⭐ Meilleure tentative</string>
+    <string name="exam_take_question_result">%1$s %2$s</string>
+    <string name="exam_take_back">Retour aux examens</string>
 </resources>

@@ -8,7 +8,8 @@ import com.doumdoum.edt.databinding.ItemExamBinding
 import com.doumdoum.edt.network.DecelApi
 
 class ExamsAdapter(
-    private val onPlan: (DecelApi.Exam) -> Unit
+    private val onPlan: (DecelApi.Exam) -> Unit,
+    private val onTake: (DecelApi.Exam) -> Unit
 ) : RecyclerView.Adapter<ExamsAdapter.Holder>() {
 
     private val items = mutableListOf<DecelApi.Exam>()
@@ -34,5 +35,6 @@ class ExamsAdapter(
             R.string.decel_meta, exam.durationMinutes, exam.questionCount
         )
         holder.binding.buttonAdd.setOnClickListener { onPlan(exam) }
+        holder.binding.buttonTake.setOnClickListener { onTake(exam) }
     }
 }
