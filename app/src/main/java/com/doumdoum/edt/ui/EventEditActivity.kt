@@ -91,7 +91,18 @@ class EventEditActivity : AppCompatActivity() {
                     event?.let { fill(it) }
                 }
             }
+        } else {
+            applyPrefill()
         }
+    }
+
+    private fun applyPrefill() {
+        val title = intent.getStringExtra(EXTRA_TITLE)
+        if (title.isNullOrBlank()) return
+        binding.fieldTitle.setText(title)
+        intent.getStringExtra(EXTRA_SUBJECT)?.let { binding.fieldSubject.setText(it) }
+        val isExam = intent.getBooleanExtra(EXTRA_IS_EXAM, false)
+        binding.checkboxExam.isChecked = isExam
     }
 
     private fun fill(event: ScheduleEvent) {
@@ -280,5 +291,8 @@ class EventEditActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_EVENT_ID = "extra_event_id"
+        const val EXTRA_TITLE = "extra_title"
+        const val EXTRA_SUBJECT = "extra_subject"
+        const val EXTRA_IS_EXAM = "extra_is_exam"
     }
 }

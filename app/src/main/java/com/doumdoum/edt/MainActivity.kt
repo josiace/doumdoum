@@ -14,6 +14,7 @@ import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.doumdoum.edt.alarm.NotificationHelper
 import com.doumdoum.edt.databinding.ActivityMainBinding
+import com.doumdoum.edt.ui.DecelFragment
 import com.doumdoum.edt.ui.MonthFragment
 import com.doumdoum.edt.ui.WeekFragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -46,6 +47,10 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.nav_month -> {
                     show(MonthFragment())
+                    true
+                }
+                R.id.nav_decel -> {
+                    show(DecelFragment())
                     true
                 }
                 else -> false

@@ -4,6 +4,7 @@
 
     <string name="nav_week">Semaine</string>
     <string name="nav_month">Mois</string>
+    <string name="nav_decel">DECEL</string>
 
     <string name="empty_view">Aucun événement.\nAppuie sur + pour en ajouter un.</string>
 
@@ -43,6 +44,21 @@
     <string name="remind_1h">dans 1 heure</string>
     <string name="remind_15min">dans 15 minutes</string>
     <string name="remind_generic">dans %1$d minutes</string>
+
+    <string name="field_email">E-mail</string>
+    <string name="field_password">Mot de passe</string>
+    <string name="decel_login_title">Connecte-toi à ton compte DECEL</string>
+    <string name="decel_login">Se connecter</string>
+    <string name="decel_error_credentials">E-mail ou mot de passe incorrect</string>
+    <string name="decel_welcome">Connecté à DECEL : %1$s</string>
+    <string name="decel_logout">Se déconnecter</string>
+    <string name="decel_logout_confirm">Se déconnecter de ton compte DECEL ?</string>
+    <string name="decel_refresh">Actualiser</string>
+    <string name="decel_exams_title">Examens DECEL</string>
+    <string name="decel_empty">Aucun examen disponible pour le moment.</string>
+    <string name="decel_meta">%1$d min • %2$d questions</string>
+    <string name="decel_add_to_schedule">Ajouter à l\'emploi du temps</string>
+    <string name="decel_load_error">Erreur : %1$s</string>
 
     <string name="exact_alarm_title">Alarmes exactes</string>
     <string name="exact_alarm_message">Pour que les alarmes d\'examen sonnent à l\'heure exacte, autorise « Alarmes et rappels » dans les paramètres système.</string>
