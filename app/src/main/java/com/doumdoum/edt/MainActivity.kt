@@ -11,6 +11,7 @@ import android.provider.Settings
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
+import android.view.View
 import androidx.fragment.app.Fragment
 import com.doumdoum.edt.alarm.NotificationHelper
 import com.doumdoum.edt.databinding.ActivityMainBinding
@@ -46,23 +47,28 @@ class MainActivity : AppCompatActivity() {
         if (savedInstanceState == null) {
             show(HomeFragment())
         }
+        updateFab(false)
 
         binding.bottomNav.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> {
                     show(HomeFragment())
+                    updateFab(false)
                     true
                 }
                 R.id.nav_exams -> {
                     show(ExamsFragment())
+                    updateFab(false)
                     true
                 }
                 R.id.nav_content -> {
                     show(ContentFragment())
+                    updateFab(false)
                     true
                 }
                 R.id.nav_edt -> {
                     show(EdtFragment())
+                    updateFab(true)
                     true
                 }
                 else -> false
@@ -78,6 +84,10 @@ class MainActivity : AppCompatActivity() {
         supportFragmentManager.beginTransaction()
             .replace(R.id.fragment_container, fragment)
             .commit()
+    }
+
+    private fun updateFab(visible: Boolean) {
+        binding.fabAdd.visibility = if (visible) View.VISIBLE else View.GONE
     }
 
     private fun requestNotificationPermissionIfNeeded() {
