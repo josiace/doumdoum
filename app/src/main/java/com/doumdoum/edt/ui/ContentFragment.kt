@@ -61,9 +61,9 @@ class ContentFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             try {
                 val items = if (showCourses) {
-                    withContext(Dispatchers.IO) { DecelApi.getCourses(token) }
+                    withContext(Dispatchers.IO) { DecelApi.getCourses(context, token) }
                 } else {
-                    withContext(Dispatchers.IO) { DecelApi.getTDs(token) }
+                    withContext(Dispatchers.IO) { DecelApi.getTDs(context, token) }
                 }
                 (binding.recyclerContent.adapter as? ContentAdapter)?.submit(items)
                 binding.contentEmpty.visibility =

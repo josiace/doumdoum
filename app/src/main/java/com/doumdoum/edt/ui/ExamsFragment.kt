@@ -58,7 +58,7 @@ class ExamsFragment : Fragment() {
         val context = requireContext()
         viewLifecycleOwner.lifecycleScope.launch {
             try {
-                val exams = withContext(Dispatchers.IO) { DecelApi.getExams(token) }
+                val exams = withContext(Dispatchers.IO) { DecelApi.getExams(context, token) }
                 (binding.recyclerExams.adapter as? ExamsAdapter)?.submit(exams)
                 binding.examsEmpty.visibility = if (exams.isEmpty()) View.VISIBLE else View.GONE
             } catch (e: IOException) {

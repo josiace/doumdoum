@@ -1,5 +1,6 @@
 package com.doumdoum.edt.network
 
+import android.content.Context
 import android.os.Build
 import org.json.JSONArray
 import org.json.JSONObject
@@ -230,8 +231,8 @@ object DecelApi {
         )
     }
 
-    fun getExams(token: String): List<Exam> =
-        cachedList(token, "exams", "/api/exams/") { root ->
+    fun getExams(context: Context, token: String): List<Exam> =
+        cachedList(context, token, "exams", "/api/exams/") { root ->
             results(root).mapNotNull { item ->
                 Exam(
                     id = item.optLong("id"),
@@ -325,11 +326,11 @@ object DecelApi {
         }
     }
 
-    fun getCourses(token: String): List<ContentItem> =
-        cachedList(token, "courses", "/api/courses/", ::getContent)
+    fun getCourses(context: Context, token: String): List<ContentItem> =
+        cachedList(context, token, "courses", "/api/courses/", ::getContent)
 
-    fun getTDs(token: String): List<ContentItem> =
-        cachedList(token, "tds", "/api/tds/", ::getContent)
+    fun getTDs(context: Context, token: String): List<ContentItem> =
+        cachedList(context, token, "tds", "/api/tds/", ::getContent)
 
     fun myReferralCode(token: String): String {
         val root = request("/api/referrals/my_code/", "GET", token, null)
@@ -431,6 +432,7 @@ object DecelApi {
     )
 
     private inline fun <T> cachedList(
+        context: Context,
         token: String,
         key: String,
         path: String,
@@ -438,11 +440,11 @@ object DecelApi {
     ): List<T> {
         return try {
             val root = request(path, "GET", token, null)
-            Session.cachePut(key, root.toString())
+            Session.cachePut(context, key, root.toString())
             parse(root)
         } catch (e: IOException) {
             if (e.message?.contains("401") == true) throw e
-            val raw = Session.cacheGet(key) ?: throw e
+            val raw = Session.cacheGet(context, key) ?: throw e
             parse(JSONObject(raw))
         }
     }
