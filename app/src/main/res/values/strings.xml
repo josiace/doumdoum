@@ -178,7 +178,6 @@
     <string name="day_empty">Rien de prévu aujourd\'hui</string>
     <string name="conflict_title">Chevauchement détecté</string>
     <string name="conflict_message">Cet événement chevauche « %1$s ». Enregistrer quand même ?</string>
-    <string name="stats_title">Statistiques</string>
     <string name="stats_empty">Aucune statistique pour le moment</string>
     <string name="stats_by_subject">Par matière</string>
     <string name="stats_no_subject">Divers</string>
@@ -207,4 +206,33 @@
     <string name="settings_summary_sub">Notification à 20h avec le programme du lendemain</string>
     <string name="biometric_title">Déverrouiller DECEL</string>
     <string name="biometric_subtitle">Utilise ton empreinte ou ton visage</string>
+
+    <string name="stats_title">Profil &amp; Statistiques</string>
+    <string name="profile_full_name">%1$s %2$s</string>
+    <string name="profile_level_badge">Niveau %1$d • %2$d XP</string>
+    <string name="profile_xp">XP Total</string>
+    <string name="profile_level">Niveau</string>
+    <string name="profile_dc">Solde DC</string>
+    <string name="profile_streak">Jours de suite</string>
+    <string name="profile_badges">Badges</string>
+    <string name="profile_exams">Examens passés</string>
+    <string name="profile_avg_score">Score moyen : %1$d %%</string>
+    <string name="profile_error">Statistiques indisponibles (hors-ligne)</string>
+
+    <string name="leaderboard_title">Classement</string>
+    <string name="leaderboard_my_rank">Ta position : #%1$d • %2$d XP</string>
+    <string name="leaderboard_entry_meta">Niveau %1$d • %2$d XP</string>
+    <string name="leaderboard_error">Impossible de charger le classement</string>
+
+    <string name="flashcards_title">Mode révision</string>
+    <string name="flashcards_revise_button">Réviser</string>
+    <string name="flashcards_progress">Carte %1$d</string>
+    <string name="flashcards_reveal">Voir la réponse</string>
+    <string name="flashcards_known">Je savais</string>
+    <string name="flashcards_again">À revoir</string>
+    <string name="flashcards_done">Session terminée ! %1$d carte(s) revue(s).</string>
+    <string name="flashcards_finish">Terminer</string>
+    <string name="flashcards_choice">%1$s. %2$s</string>
+    <string name="flashcards_choice_correct">✔ %1$s. %2$s</string>
+    <string name="flashcards_error">Impossible de charger les cartes de révision</string>
 </resources>

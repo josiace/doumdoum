@@ -7,13 +7,18 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import android.content.Intent
+import android.widget.Toast
 import com.doumdoum.edt.R
 import com.doumdoum.edt.data.AppDatabase
 import com.doumdoum.edt.data.ScheduleEvent
 import com.doumdoum.edt.databinding.ActivityStatsBinding
+import com.doumdoum.edt.network.DecelApi
+import com.doumdoum.edt.network.Session
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.IOException
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -29,12 +34,49 @@ class StatsActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.toolbar.setNavigationOnClickListener { finish() }
 
+        binding.buttonLeaderboard.setOnClickListener {
+            startActivity(Intent(this, LeaderboardActivity::class.java))
+        }
+
+        loadProfile()
+
         lifecycleScope.launch {
             val events = withContext(Dispatchers.IO) {
                 AppDatabase.get(this@StatsActivity).eventDao().upcoming(0)
             }
             render(events)
         }
+    }
+
+    private fun loadProfile() {
+        val token = Session.token(this) ?: return
+        val user = Session.user(this)
+        binding.textProfileName.text = getString(
+            R.string.profile_full_name,
+            user.firstName.ifBlank { user.email },
+            user.lastName
+        ).trim()
+        binding.textProfileEmail.text = user.email
+        binding.profileError.visibility = View.GONE
+        lifecycleScope.launch {
+            try {
+                val stats = withContext(Dispatchers.IO) { DecelApi.getProfileStats(token) }
+                renderProfile(stats)
+            } catch (e: IOException) {
+                binding.profileError.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun renderProfile(stats: DecelApi.ProfileStats) {
+        binding.textProfileLevel.text = getString(R.string.profile_level_badge, stats.level, stats.totalXp)
+        binding.profileXp.text = stats.totalXp.toString()
+        binding.profileLevel.text = stats.level.toString()
+        binding.profileDc.text = stats.dcBalance.toString()
+        binding.profileStreak.text = stats.streakDays.toString()
+        binding.profileBadges.text = stats.badgesCount.toString()
+        binding.profileExams.text = stats.examsTaken.toString()
+        binding.textProfileAvg.text = getString(R.string.profile_avg_score, stats.avgScore)
     }
 
     private fun render(events: List<ScheduleEvent>) {

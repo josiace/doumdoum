@@ -149,6 +149,50 @@ object DecelApi {
         val createdAt: String
     )
 
+    data class ProfileStats(
+        val totalXp: Int,
+        val level: Int,
+        val dcBalance: Int,
+        val streakDays: Int,
+        val badgesCount: Int,
+        val examsTaken: Int,
+        val avgScore: Int
+    )
+
+    data class LeaderboardEntry(
+        val position: Int,
+        val name: String,
+        val level: Int,
+        val totalXp: Int,
+        val isMe: Boolean
+    )
+
+    data class Leaderboard(
+        val entries: List<LeaderboardEntry>,
+        val myRank: Int,
+        val myXp: Int
+    )
+
+    data class FlashcardChoice(
+        val id: Long,
+        val label: String,
+        val text: String,
+        val isCorrect: Boolean
+    )
+
+    data class Flashcard(
+        val id: Long,
+        val text: String,
+        val choices: List<FlashcardChoice>
+    )
+
+    data class Flashcards(
+        val examId: Long,
+        val examTitle: String,
+        val subjectName: String,
+        val questions: List<Flashcard>
+    )
+
     fun login(email: String, password: String): AuthResult {
         val body = JSONObject().put("email", email).put("password", password)
         return toAuthResult(request("/api/auth/login/", "POST", null, body), email)
@@ -335,6 +379,72 @@ object DecelApi {
     fun myReferralCode(token: String): String {
         val root = request("/api/referrals/my_code/", "GET", token, null)
         return root.optString("referral_code")
+    }
+
+    fun getProfileStats(token: String): ProfileStats {
+        val root = request("/api/auth/stats/", "GET", token, null)
+        return ProfileStats(
+            totalXp = root.optInt("total_xp"),
+            level = root.optInt("level"),
+            dcBalance = root.optInt("dc_balance"),
+            streakDays = root.optInt("streak_days"),
+            badgesCount = root.optInt("badges_count"),
+            examsTaken = root.optInt("exams_taken"),
+            avgScore = root.optInt("avg_score")
+        )
+    }
+
+    fun getLeaderboard(token: String): Leaderboard {
+        val root = request("/api/leaderboard/", "GET", token, null)
+        val entries = root.optJSONArray("entries")?.let { array ->
+            (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                LeaderboardEntry(
+                    position = item.optInt("position"),
+                    name = item.optString("name"),
+                    level = item.optInt("level"),
+                    totalXp = item.optInt("total_xp"),
+                    isMe = item.optBoolean("is_me")
+                )
+            }
+        } ?: emptyList()
+        return Leaderboard(
+            entries = entries,
+            myRank = root.optInt("my_rank"),
+            myXp = root.optInt("my_xp")
+        )
+    }
+
+    fun getFlashcards(token: String, examId: Long): Flashcards {
+        val root = request("/api/exams/$examId/flashcards/", "GET", token, null)
+        val questions = root.optJSONArray("questions")?.let { array ->
+            (0 until array.length()).mapNotNull { index ->
+                val item = array.optJSONObject(index) ?: return@mapNotNull null
+                val choices = item.optJSONArray("choices")?.let { choiceArray ->
+                    (0 until choiceArray.length()).mapNotNull { choiceIndex ->
+                        val choice = choiceArray.optJSONObject(choiceIndex)
+                            ?: return@mapNotNull null
+                        FlashcardChoice(
+                            id = choice.optLong("id"),
+                            label = choice.optString("label"),
+                            text = choice.optString("text"),
+                            isCorrect = choice.optBoolean("is_correct")
+                        )
+                    }
+                } ?: emptyList()
+                Flashcard(
+                    id = item.optLong("id"),
+                    text = item.optString("text"),
+                    choices = choices
+                )
+            }
+        } ?: emptyList()
+        return Flashcards(
+            examId = root.optLong("exam_id"),
+            examTitle = root.optString("exam_title"),
+            subjectName = root.optString("subject_name"),
+            questions = questions
+        )
     }
 
     private fun getContent(root: JSONObject): List<ContentItem> =
